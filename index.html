@@ -418,10 +418,10 @@
     }
 
     // New Function to handle Edit Redirection
-    function handleEditRedirect(rowData) {
-        // Save the specific card data to localStorage so the submit page can read it
+    function handleEditRedirect(index) {
+        const rowData = filteredData[index];
+        if (!rowData) return;
         localStorage.setItem('editSPData', JSON.stringify(rowData));
-        // Redirect to the submit folder
         window.location.href = '/submit/index.html';
     }
 
