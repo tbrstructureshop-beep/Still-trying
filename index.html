@@ -376,7 +376,7 @@
             const waUrl = row["Whatsapp Notif"] || "";
             
             // Prepare string for JS function call (handling quotes safely)
-            const itemIndex = start + index;
+            const rowString = JSON.stringify(row).replace(/'/g, "\\'");
 
             const exclude = ["SP No.", "Date", "Time", "Description", "Timestamp", "Google Doc URL", "Whatsapp Notif", "Sender Signature", "Receiver Signature", "Evidence"];
 
