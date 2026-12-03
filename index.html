@@ -303,7 +303,7 @@
     </div>
   </div>
 <script>
-    const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTcm6VhsS6UO8X9ueZulzk-ysTUP7xhIpmeT_R1OFPsbh37lPZbNdZ1vgcekX_xpxOwK9EfFpEa_84F/pub?gid=1284751190&single=true&output=csv";
+    const SHEET_URL = "";
     const DOCS_ICON = "https://www.gstatic.com/images/branding/product/1x/docs_2020q4_48dp.png";
     const WA_ICON = "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/WhatsApp.svg/2044px-WhatsApp.svg.png";
     const EDIT_ICON = "https://cdn-icons-png.flaticon.com/512/1159/1159633.png";
@@ -374,9 +374,7 @@
             if (!sigThumb && senderSigUrl.startsWith('data:image')) sigThumb = senderSigUrl;
 
             const waUrl = row["Whatsapp Notif"] || "";
-            
-            // Prepare string for JS function call (handling quotes safely)
-            const rowString = JSON.stringify(row).replace(/'/g, "\\'");
+            const itemIndex = start + index;
 
             const exclude = ["SP No.", "Date", "Time", "Description", "Timestamp", "Google Doc URL", "Whatsapp Notif", "Sender Signature", "Receiver Signature", "Evidence"];
 
@@ -401,11 +399,10 @@
                             ${sigThumb ? `<img src="${sigThumb}" alt="Sig">` : '<span class="label" style="color:#ccc">No Signature</span>'}
                         </div>
                         <div class="action-icons">
-                            <a href="javascript:void(0)" onclick='openFormModal(${rowString})' title="View Document">
+                            <a href="javascript:void(0)" onclick="openFormModal(${itemIndex})" title="View Document">
                                 <img src="${DOCS_ICON}">
                             </a>
-                            <!-- NEW EDIT BUTTON -->
-                            <a href="javascript:void(0)" onclick='handleEditRedirect(${rowString})' title="Edit SP">
+                            <a href="javascript:void(0)" onclick="handleEditRedirect(${itemIndex})" title="Edit SP">
                                 <img src="${EDIT_ICON}" style="opacity: 0.7;">
                             </a>
                             ${waUrl ? `<a href="${waUrl}" target="_blank" title="WA Notif"><img src="${WA_ICON}"></a>` : ''}
@@ -417,11 +414,16 @@
         renderPagination();
     }
 
-    // New Function to handle Edit Redirection
     function handleEditRedirect(index) {
         const rowData = filteredData[index];
         if (!rowData) return;
-        localStorage.setItem('editSPData', JSON.stringify(rowData));
+        try {
+            localStorage.setItem('editSPData', JSON.stringify(rowData));
+        } catch (err) {
+            console.error("Failed to save edit data:", err);
+            alert("This record is too large to edit.");
+            return;
+        }
         window.location.href = '/submit/index.html';
     }
 
@@ -471,8 +473,16 @@
         }
     }
 
-    function openFormModal(rowData) {
-        localStorage.setItem('currentSPData', JSON.stringify(rowData));
+    function openFormModal(index) {
+        const rowData = filteredData[index];
+        if (!rowData) return;
+        try {
+            localStorage.setItem('currentSPData', JSON.stringify(rowData));
+        } catch (err) {
+            console.error("Failed to save SP data:", err);
+            alert("This record is too large to preview.");
+            return;
+        }
         const iframe = document.getElementById('formIframe');
         iframe.src = 'form/index.html?t=' + new Date().getTime();
         document.getElementById('formModal').style.display = 'block';
